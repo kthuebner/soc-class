@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 3 Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b2a2e; --white:#fff; --rule:#d9dee0; --card:#f2f4f5;
+  --head:#fc7d4b; --tint:#fff0e9; --off:#fdc4ad; --accent:#ffd032; --accent-txt:#8a6400;
+  --cyan:#00c2d4; --cyan-tint:#e6f9fb; --yellow:#ffd032; --orange:#fc7d4b; --coral:#fb5959; --mint:#0dd6b1;
+  --right:#1f9d55; --right-bg:#e3f6ea; --wrong:#c62828; --wrong-bg:#fde8e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f2;color:var(--ink);font-family:'Montserrat','Segoe UI',Arial,Helvetica,sans-serif;line-height:1.45}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.game{background:var(--white);box-shadow:0 1px 0 var(--rule)}
+header{background:var(--head);padding:18px 22px 16px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between}
+.steps{display:flex;gap:4px;align-items:center;margin:0 0 8px}
+.steps span{width:22px;height:6px;background:var(--off)}
+.steps span.on{background:var(--ink)}
+.steps b{font-size:12px;margin-left:6px;white-space:nowrap}
+.kicker{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{margin:0;font-size:28px;line-height:1.15;font-weight:900;text-transform:uppercase}
+.badge{background:var(--ink);color:var(--white);font-weight:700;font-size:15px;padding:6px 12px;white-space:nowrap}
+.stage{position:relative;overflow:hidden;min-height:420px}
+.screen{--rc:var(--head);--rt:var(--tint);--ra:var(--accent);--rat:var(--accent-txt);padding:22px;transition:transform .35s ease,opacity .35s ease}
+.screen.enter{transform:translateX(70px);opacity:0}
+.screen.leave{position:absolute;top:0;left:0;right:0;transform:translateX(-70px);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.screen{transition:none}}
+.label{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.label.accent{color:var(--rat)}
+.idea{background:var(--rt);border-left:6px solid var(--rc);padding:16px 20px;margin:0 0 18px}
+.idea p{margin:0;font-size:16px}
+.prompt{border-left:6px solid var(--ra);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:16px 20px;margin:0 0 16px}
+.prompt .q{margin:0;font-size:19px;font-weight:700;line-height:1.45}
+.count{font-size:13px;font-weight:700;color:#4a5a5e;margin:0 0 10px}
+.opts{display:grid;gap:10px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts.five{grid-template-columns:repeat(5,1fr)}
+.opts.five .opt{text-align:center;padding:14px 8px;font-size:15px}
+@media (max-width:700px){.opts.five{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.opts.three{grid-template-columns:1fr}}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{background:var(--card);border:2px solid transparent;border-top:4px solid var(--rc);padding:14px 16px;font-size:16px;font-weight:700;text-align:left;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--ink);border-top-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,.idea-card:focus-visible,.bin:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--right-bg);border-color:var(--right);border-top-color:var(--right)}
+.opt.wrong{background:var(--wrong-bg);border-color:var(--wrong);border-top-color:var(--wrong)}
+.opt.dim{opacity:.55}
+.feedback{margin:16px 0 0;padding:14px 18px;background:var(--card);border-left:6px solid var(--ink);font-size:15px}
+.feedback strong{display:block;font-size:16px;margin-bottom:2px}
+.feedback.ok{border-left-color:var(--right)} .feedback.no{border-left-color:var(--wrong)}
+.row{display:flex;justify-content:flex-end;margin-top:16px;gap:10px;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--white);border:0;padding:12px 20px;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* fishbowl sort */
+.tag{background:var(--white);border:3px solid var(--ink);padding:18px 20px;margin:0 0 14px;text-align:center;font-size:22px;font-weight:900;line-height:1.25;animation:drop .3s ease}
+.tag small{display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--rat);margin-bottom:6px}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tag{animation:none}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:3px solid var(--ink);padding:0;text-align:left;background:var(--white);display:flex;flex-direction:column;min-height:190px}
+.bin:hover:not(:disabled){transform:translateY(-2px)}
+.bin:disabled{cursor:default}
+.bin .bh{padding:12px 14px 10px;border-bottom:3px solid var(--ink)}
+.bin .bh b{display:block;font-size:20px;font-weight:900;text-transform:uppercase;line-height:1.1}
+.bin .bh span{font-size:13px;font-weight:700}
+.bin.stuff .bh{background:var(--yellow)}
+.bin.water .bh{background:var(--cyan)}
+.bin.water{background:repeating-linear-gradient(180deg,var(--cyan-tint) 0 14px,#d4f4f8 14px 16px)}
+.bin.stuff{background:var(--tint)}
+.bin ul{list-style:none;margin:0;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.bin li{background:var(--white);border:2px solid var(--right);font-size:13px;font-weight:700;padding:4px 8px}
+.bin li.miss{border-color:var(--wrong);text-decoration:line-through;text-decoration-color:var(--wrong)}
+.bin .hint{padding:10px 12px;font-size:13px;color:#4a5a5e;font-style:italic}
+@media (max-width:520px){.bin .bh b{font-size:16px}.tag{font-size:19px}}
+.sgrid{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px}
+.sgrid .ch{background:var(--ink);color:var(--white);text-align:center;font-weight:900;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 4px}
+.sgrid .rh{background:var(--ink);color:var(--white);display:flex;align-items:center;justify-content:center}
+.sgrid .rh span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:900;font-size:14px;letter-spacing:1.5px;text-transform:uppercase}
+.bin.cell{min-height:130px;background:var(--rt)}
+.bin.cell .bh{background:var(--rc);border-bottom-width:2px;padding:8px 12px}
+.bin.cell .bh span{font-size:13px}
+
+/* matching */
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+@media (max-width:560px){.chips{grid-template-columns:repeat(2,1fr)}}
+.chip{background:var(--ink);color:var(--white);border:3px solid var(--ink);padding:12px 8px;font-weight:700;font-size:15px;text-align:center;transition:transform .15s}
+.chip:hover:not(:disabled){transform:translateY(-2px)}
+.chip.sel{background:var(--rc);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 3px var(--rc);transform:translateY(-3px)}
+.chip.done{background:var(--right-bg);color:var(--ink);border-color:var(--right);cursor:default}
+.chip.shake,.idea-card.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ideas{display:grid;gap:8px}
+.idea-card{background:var(--card);border:2px solid transparent;border-left:6px solid var(--rc);padding:12px 14px;text-align:left;font-size:15px}
+.idea-card:hover:not(:disabled){border-color:var(--ink)}
+.idea-card.done{background:var(--right-bg);border-color:var(--right);border-left-color:var(--right);cursor:default}
+.idea-card.bad{background:var(--wrong-bg);border-color:var(--wrong)}
+.idea-card .who{display:block;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+
+/* start + final */
+.field{display:grid;gap:6px;margin:0 0 16px}
+.field input{font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--ink)}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+@media (max-width:620px){.cards3{grid-template-columns:1fr}}
+.card{background:var(--card);border-top:4px solid var(--head);padding:12px 14px}
+.card b{display:block;font-size:15px;margin-bottom:4px}
+.card span{font-size:14px}
+.boxes{display:flex;gap:12px;margin:6px 0 18px;flex-wrap:wrap}
+.box{width:96px;height:96px;border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--white)}
+.box .chk{font-size:44px;line-height:1;color:var(--ink);font-weight:900}
+.box .n{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#4a5a5e}
+.box .s{font-size:13px;font-weight:700}
+.final-top{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.big{background:var(--ink);color:var(--white);padding:16px 22px;text-align:center;min-width:170px}
+.big .num{font-size:54px;font-weight:900;line-height:1}
+.big .of{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--head)}
+.who-line{font-size:20px;font-weight:900;margin:0 0 2px}
+.stamp{font-size:14px;color:#4a5a5e;margin:0}
+table.breakdown{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:15px}
+.breakdown td{padding:8px 10px;border-bottom:1px solid var(--rule)}
+.breakdown td:last-child{text-align:right;font-weight:700}
+.breakdown td:first-child::before{content:"";display:inline-block;width:12px;height:12px;margin-right:10px;vertical-align:-1px;background:var(--c)}
+.note{font-size:14px;font-style:italic;margin:0 0 6px}
+.stripe{display:grid;grid-template-columns:repeat(4,1fr);height:8px}
+.stripe i:nth-child(1){background:var(--cyan)}.stripe i:nth-child(2){background:var(--yellow)}.stripe i:nth-child(3){background:var(--orange)}.stripe i:nth-child(4){background:var(--coral)}
+.rband{color:var(--rbt,var(--ink));background:var(--rc);margin:-22px -22px 18px;padding:22px 22px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.rband .rn{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px}
+.rband h2{margin:0;font-size:32px;font-weight:900;text-transform:uppercase;line-height:1.1}
+.rband .pts{background:var(--ink);color:var(--white);font-weight:700;font-size:15px;padding:6px 12px;white-space:nowrap}
+.rpill{display:inline-block;width:12px;height:12px;background:var(--rc);margin-right:8px;vertical-align:-1px}
+.cards3 .card:nth-child(1){border-top-color:var(--yellow)}.cards3 .card:nth-child(2){border-top-color:var(--coral)}.cards3 .card:nth-child(3){border-top-color:var(--cyan)}
+.box.on{border-color:var(--ink)}
+.box.on:nth-child(1){background:var(--yellow)}.box.on:nth-child(2){background:var(--coral)}.box.on:nth-child(3){background:var(--cyan)}
+footer{background:var(--ink);color:var(--white);padding:14px 22px;font-size:16px}
+footer strong{color:var(--head)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="game">
+    <header>
+      <div>
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <p class="kicker">Unit 3 &middot; Review Game</p>
+        <h1>Deviance, Social Control &amp; Conformity</h1>
+      </div>
+      <div class="badge" id="badge" aria-live="polite">20&nbsp;pts</div>
+    </header>
+    <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <main class="stage" id="stage"></main>
+    <footer><strong>Play it three times.</strong> The questions shuffle every game, and every round makes the ideas stick a little better.</footer>
+  </div>
+</div>
+
+<script>
+/* ---------- CONTENT (Super Deck Unit 3, Unit 3 Canvas pages, SOC 7 wording) ---------- */
+const ROUNDS = [
+  {
+    id:'sanctions', type:'sort', layout:'grid', pick:4,
+    c:['var(--orange)','#fff0e9','var(--yellow)','#8a6400'],
+    title:'The Sanction Grid',
+    idea:'<b>Sanctions</b> are how a group reacts to behavior, and they’re how norms get enforced. <b>Positive</b> sanctions reward conforming, and <b>negative</b> sanctions punish deviance. <b>Formal</b> sanctions come from official rules and institutions, and <b>informal</b> sanctions come from everyday people. Drop each card in the right box.',
+    cols:['Positive','Negative'], rows:['Formal','Informal'],
+    bins:[
+      {key:'fp', cls:'cell', name:'Formal + Positive', sub:'An official reward'},
+      {key:'fn', cls:'cell', name:'Formal + Negative', sub:'An official punishment'},
+      {key:'ip', cls:'cell', name:'Informal + Positive', sub:'Everyday approval'},
+      {key:'in', cls:'cell', name:'Informal + Negative', sub:'Everyday disapproval'}
+    ],
+    pool:[
+      {t:'Making the honor roll', a:'fp', why:'The school officially rewards you for meeting its standards.'},
+      {t:'A scholarship for community service', a:'fp', why:'An institution gives an official reward for conforming.'},
+      {t:'An "Employee of the Month" bonus', a:'fp', why:'The business officially rewards following its expectations.'},
+      {t:'A speeding ticket', a:'fn', why:'The law officially punishes breaking a rule.'},
+      {t:'Getting a detention', a:'fn', why:'The school officially punishes breaking its rules.'},
+      {t:'Being suspended from the team for a game', a:'fn', why:'An official body applies a written penalty.'},
+      {t:'Friends cheering after your presentation', a:'ip', why:'Ordinary people reward you with approval, not an official rule.'},
+      {t:'A coworker telling you "nice job"', a:'ip', why:'Everyday approval from a peer.'},
+      {t:'Your post getting a lot of likes', a:'ip', why:'Approval from regular people is an informal reward.'},
+      {t:'A dirty look in the movie theater', a:'in', why:'Disapproval from everyday people, with no official rule involved.'},
+      {t:'Friends stop inviting you places', a:'in', why:'Being left out, or ostracism, is a powerful informal punishment.'},
+      {t:'People laughing at your outfit', a:'in', why:'Ridicule is everyday disapproval meant to push you back toward the norm.'}
+    ]
+  },
+  {
+    id:'basics', type:'mc', pick:3, layout:'list', shuffleOpts:true,
+    c:['var(--yellow)','#fff8db','var(--orange)','#b34a12'],
+    title:'Deviance 101',
+    idea:'<b>Deviance</b> is behavior that violates significant social norms. A <b>stigma</b> is a mark of social disgrace that sets a person apart. What counts as deviant changes from place to place and over time. <b>Crime</b> is deviance that’s prohibited by law and punishable by the government.',
+    pool:[
+      {q:'Being gay was once widely labeled deviant in the U.S., and today it largely isn’t. What does this show?', opts:['What counts as deviant changes over time','Deviance is the same in every society','Only crimes count as deviance'], a:'What counts as deviant changes over time', why:'Deviance is defined by a society’s norms, and norms shift.'},
+      {q:'A mark of social disgrace that sets someone apart from the rest of society is called a…', opts:['Stigma','Sanction','Folkway','Label of conformity'], a:'Stigma', why:'A stigma doesn’t have to be a physical mark. It’s how others see you.'},
+      {q:'Which of these is deviant but NOT a crime?', opts:['Wearing pajamas to a wedding','Shoplifting a phone charger','Driving without a license'], a:'Wearing pajamas to a wedding', why:'It breaks a norm, but no law. Crime is only deviance that’s against the law.'},
+      {q:'Durkheim said deviance has functions. A student is punished for cheating in front of the class, and everyone learns where the line is. Which function is this?', opts:['Clarifying norms','Providing jobs','Diffusing tension'], a:'Clarifying norms', why:'Punishing deviance shows everyone what won’t be tolerated.'},
+      {q:'Lunch-counter sit-ins broke segregation norms on purpose. Which function of deviance does this show?', opts:['Promoting social change','Unifying the group','Providing jobs'], a:'Promoting social change', why:'Large numbers of people breaking a norm can push society to change it.'},
+      {q:'Police officers, judges and prison guards all have jobs because people break rules. Which function of deviance is this?', opts:['Providing jobs','Clarifying norms','Promoting social change'], a:'Providing jobs', why:'Durkheim’s point: even deviance serves a purpose for the larger society.'},
+      {q:'A judge gives a tough sentence "to send a message" so others won’t try the same crime. Which purpose of punishment is this?', opts:['Deterrence','Rehabilitation','Retribution','Social protection'], a:'Deterrence', why:'Deterrence aims to discourage future crime by the offender and by everyone watching.'},
+      {q:'A prison offers GED classes and job training so people can succeed after release. Which purpose of punishment is this?', opts:['Rehabilitation','Deterrence','Retribution','Social protection'], a:'Rehabilitation', why:'Rehabilitation tries to reform offenders so they can return to society.'},
+      {q:'A victim’s family says a long sentence finally gives them justice and payback. Which purpose of punishment is this?', opts:['Retribution','Rehabilitation','Deterrence','Social protection'], a:'Retribution', why:'Retribution is punishment as payback for the harm done.'},
+      {q:'A student who vandalized a classroom meets the teacher, apologizes and helps repair the damage. This is…', opts:['Restorative justice','The adversarial system','Retribution'], a:'Restorative justice', why:'Restorative justice focuses on repairing relationships, not only on assigning blame.'},
+      {q:'Military boot camp shaves heads, takes away personal clothes and controls every hour of the day. This is an example of…', opts:['Resocialization in a total institution','Primary socialization','An informal sanction'], a:'Resocialization in a total institution', why:'Total institutions try to erase the old self and build a new one that fits their norms.'}
+    ]
+  },
+  {
+    id:'merton', type:'mc', pick:3, layout:'five', fixedOpts:['Conformity','Innovation','Ritualism','Retreatism','Rebellion'],
+    c:['var(--coral)','#ffecec','var(--cyan)','#00727c'],
+    title:'Merton’s Five Modes', ask:'Which mode is this?',
+    idea:'Merton said deviance comes from <b>strain</b>, the gap between the <b>goals</b> society tells everyone to want and the approved <b>means</b> to get them. People adapt in five ways: accept both (<b>conformity</b>), keep the goal but break the means (<b>innovation</b>), give up the goal but keep the routine (<b>ritualism</b>), drop both (<b>retreatism</b>), or reject both and replace them (<b>rebellion</b>).',
+    pool:[
+      {q:'An athlete wants a college scholarship so badly that he takes steroids to get stronger.', a:'Innovation', why:'He accepts the goal but uses means that aren’t approved.'},
+      {q:'Wealthy parents pay someone to fake their kids’ test scores to get them into an elite college.', a:'Innovation', why:'This is Operation Varsity Blues: the goal was accepted and the approved means were skipped. Strain isn’t only about poverty.'},
+      {q:'A student takes AP classes, studies hard and applies to college.', a:'Conformity', why:'She accepts both the goal and the approved means.'},
+      {q:'A teen wants new shoes, so he picks up extra shifts and saves his paychecks.', a:'Conformity', why:'Accepted goal, accepted means.'},
+      {q:'A worker gave up on ever being promoted years ago, but still clocks in on time and follows every rule.', a:'Ritualism', why:'He rejects the goal but keeps going through the motions.'},
+      {q:'A student stopped caring about grades, but still turns in every worksheet exactly on time.', a:'Ritualism', why:'The routine stays even though the goal is gone.'},
+      {q:'A senior stops caring about grades or graduating and stops showing up to school.', a:'Retreatism', why:'She rejects both the goal and the means and drops out.'},
+      {q:'Someone walks away from work, school and family and spends all day gaming alone.', a:'Retreatism', why:'Both the goal and the means are abandoned.'},
+      {q:'A group decides that getting rich is the wrong goal and starts a co-op where everyone shares what they earn.', a:'Rebellion', why:'They reject both the goal and the means, and replace them with new ones.'},
+      {q:'Students campaign to replace letter grades with portfolios because grades shouldn’t define success.', a:'Rebellion', why:'They reject the system’s goal and means and push to replace them.'}
+    ]
+  },
+  {
+    id:'theories', type:'match', pick:4,
+    c:['var(--cyan)','#e6f9fb','var(--coral)','#b8282a'],
+    title:'Which Theory Explains It?',
+    idea:'Each theory gives a different answer to "why does deviance happen?" Tap a theory, then tap the example it explains best. You get the point only if your <b>first</b> try for that theory is right.',
+    items:[
+      {name:'Functionalism', ex:'After a cheater is caught and punished in front of the whole school, everyone is clearer about where the line is, and the rule-followers feel more united.', why:'Durkheim: deviance serves functions, like clarifying norms and unifying the group.'},
+      {name:'Strain Theory', ex:'A town tells every kid to go to college, but its high school has no AP classes and few counselors, so some students find shortcuts.', why:'Merton: deviance grows from the gap between society’s goals and access to the means.'},
+      {name:'Conflict Theory', ex:'A teen who shoplifts $200 of clothes is arrested, while a business owner who cheats the government out of thousands in taxes is called "smart."', why:'Deviance is shaped by inequality, and people with power decide what gets labeled and punished.'},
+      {name:'Labeling Theory', ex:'Teachers keep calling a boy a "bad kid," and over time he starts seeing himself that way and acting the part.', why:'A label turns primary deviance into secondary deviance, and the label becomes an identity.'},
+      {name:'Control Theory', ex:'A student with a job, a varsity spot and close family skips a party with drugs because she has too much to lose.', why:'Strong attachment to society’s norms makes the cost of deviance outweigh the reward.'}
+    ]
+  },
+  {
+    id:'kahan', type:'mc', pick:3, layout:'list', shuffleOpts:true,
+    c:['var(--ink)','#eef1f2','var(--orange)','#b34a12'], bandText:'#ffffff',
+    title:'The Kahan Study',
+    idea:'Dan Kahan gave people the same math problem with two different labels: a <b>skin cream</b> trial and a <b>gun control</b> law. The numbers were identical. Only the topic changed. What changed in people’s answers says a lot about how groups shape what we see.',
+    pool:[
+      {q:'The "more information hypothesis" says people disagree about issues because…', opts:['They don’t have enough facts, so better information would bring them together','They are naturally bad at math','Their group tells them what to think'], a:'They don’t have enough facts, so better information would bring them together', why:'Kahan’s results challenge this. More facts alone don’t settle identity-charged debates.'},
+      {q:'When the numbers were about a skin cream, what happened?', opts:['People with stronger math skills were more likely to get it right','Everyone got it wrong','Liberals and conservatives split along party lines'], a:'People with stronger math skills were more likely to get it right', why:'On a neutral topic, math skill predicted the right answer, just as the science comprehension thesis expects.'},
+      {q:'When the same numbers were about a gun control law, what happened?', opts:['People picked the answer that fit their political side','Math skill helped everyone get it right','People refused to answer'], a:'People picked the answer that fit their political side', why:'The topic, not the math, drove the answers.'},
+      {q:'In the gun control version, which group was the MOST divided by politics?', opts:['The people with the strongest math skills','The people with the weakest math skills','No group was divided'], a:'The people with the strongest math skills', why:'Smarter didn’t mean safer. Strong math skills helped people argue for their own side.'},
+      {q:'Identity protective cognition means…', opts:['Using your reasoning to reach conclusions that protect your standing in your group','Protecting your personal information online','Changing your mind whenever you see new facts'], a:'Using your reasoning to reach conclusions that protect your standing in your group', why:'This is the core idea of the Kahan study, also called motivated reasoning.'},
+      {q:'In the "expert experiment," how did people decide whether a scientist was a real expert?', opts:['By whether his conclusion matched their group’s view','By his degrees and university','By how many studies he had published'], a:'By whether his conclusion matched their group’s view', why:'People trusted the same expert when he agreed with their side and doubted him when he didn’t.'},
+      {q:'Why does identity protective cognition make sense for one individual?', opts:['Breaking with your group can cost you friends or a job, while your one opinion barely changes the world','It always leads to the correct answer','Groups never punish people who disagree'], a:'Breaking with your group can cost you friends or a job, while your one opinion barely changes the world', why:'For one person, protecting their place in the group is the rational move.'},
+      {q:'How does identity protective cognition connect to sociology?', opts:['It helps hold groups together, but it can split a large society into sides that can’t agree on facts','It only matters for individual psychology','It proves people can’t learn math'], a:'It helps hold groups together, but it can split a large society into sides that can’t agree on facts', why:'It supports social cohesion inside a group and can damage it across a whole society.'}
+    ]
+  },
+  {
+    id:'conformity', type:'mc', pick:3, layout:'list', shuffleOpts:true,
+    c:['var(--mint)','#e3faf5','var(--coral)','#b8282a'],
+    title:'The Conformity Studies',
+    idea:'<b>Asch</b> tested whether people would go along with a group that was clearly wrong. <b>Milgram</b> tested whether people would obey an authority figure who told them to hurt someone. <b>Zimbardo’s Stanford Prison Experiment</b> put college students in the roles of guards and prisoners.',
+    pool:[
+      {q:'People judged which line on a card matched another line, while everyone else in the room gave the same wrong answer. Which study is this?', opts:['Asch','Milgram','Stanford Prison Experiment'], a:'Asch', why:'Asch tested conformity to a group with an easy line-matching task.'},
+      {q:'65% of "teachers" went all the way to 450 volts when an authority figure told them to continue. Which study is this?', opts:['Milgram','Asch','Stanford Prison Experiment'], a:'Milgram', why:'Milgram tested obedience to authority. 26 of 40 men went to the maximum.'},
+      {q:'24 college men were randomly assigned to be guards or prisoners, and the study was shut down after 6 days. Which study is this?', opts:['Stanford Prison Experiment','Milgram','Asch'], a:'Stanford Prison Experiment', why:'It was planned for two weeks and ended after six days.'},
+      {q:'In Asch’s experiment, what made conformity drop sharply?', opts:['Having one other person give the right answer','Making the lines harder to see','Adding more people to the group'], a:'Having one other person give the right answer', why:'One ally was enough to break the group’s pressure. Writing answers privately also helped.'},
+      {q:'In Asch’s experiment, the other people in the room were "confederates." What does that mean?', opts:['They were secretly working for the researcher','They were the real subjects','They were trained psychologists grading the answers'], a:'They were secretly working for the researcher', why:'Confederates pretended to be participants and gave wrong answers on purpose.'},
+      {q:'Milgram and his students predicted how many people would go to the maximum shock. What did they guess?', opts:['About 1–3%','About 50%','About 65%'], a:'About 1–3%', why:'They expected almost no one would. The real result was 65%.'},
+      {q:'When Milgram’s teachers could choose their own shock level, only about 2.5% used the maximum. What does that show?', opts:['The authority figure’s pressure drove the high shocks','People enjoy hurting others','The shocks weren’t believable'], a:'The authority figure’s pressure drove the high shocks', why:'Without someone in charge pushing them, almost no one went that far.'},
+      {q:'In Milgram’s variations, what made people LESS likely to obey?', opts:['Peers protesting, or having to see the learner','Getting paid more','Wearing a lab coat themselves'], a:'Peers protesting, or having to see the learner', why:'Social support for saying no, and seeing the harm up close, both lowered obedience.'},
+      {q:'Why is the Milgram experiment considered unethical today?', opts:['Participants were deceived without informed consent and put under real stress','The shocks actually hurt the learners','It cost too much money'], a:'Participants were deceived without informed consent and put under real stress', why:'The shocks were fake, but the deception and emotional trauma were real.'},
+      {q:'What is the key difference between what Asch and Milgram studied?', opts:['Asch studied going along with a group; Milgram studied obeying an authority figure','Asch studied children; Milgram studied adults','There is no difference'], a:'Asch studied going along with a group; Milgram studied obeying an authority figure', why:'Conformity to peers versus obedience to authority.'},
+      {q:'Why do many researchers question what the Stanford Prison Experiment proves?', opts:['Later evidence showed the researchers encouraged the guards to act tough','The prisoners were actors','It was never actually run'], a:'Later evidence showed the researchers encouraged the guards to act tough', why:'If the guards were coached, their behavior may not show what roles alone do to people.'}
+    ]
+  }
+];
+const TOTAL = 20; // 4 + 3 + 3 + 4 + 3 + 3
+const STORE = 'soc-unit3-review-attempts';
+const NAMEKEY = 'soc-review-name';
+
+/* ---------- STORAGE (safe) ---------- */
+let memAttempts = [];
+function loadAttempts(){ try{ const v=JSON.parse(localStorage.getItem(STORE)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return memAttempts; } }
+function saveAttempts(a){ memAttempts=a; try{ localStorage.setItem(STORE,JSON.stringify(a)); return true; }catch(e){ return false; } }
+function loadName(){ try{ return localStorage.getItem(NAMEKEY)||''; }catch(e){ return ''; } }
+function saveName(n){ try{ localStorage.setItem(NAMEKEY,n); }catch(e){} }
+
+/* ---------- HELPERS ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const stage = $('#stage');
+let current = null;
+function show(html,c){
+  const el=document.createElement('section'); el.className='screen enter'; el.innerHTML=html;
+  if(c){ ['--rc','--rt','--ra','--rat'].forEach((v,i)=>el.style.setProperty(v,c[i])); if(c[4]) el.style.setProperty('--rbt',c[4]); }
+  stage.appendChild(el); void el.offsetWidth; el.classList.remove('enter');
+  if(current){ const old=current; old.classList.add('leave'); setTimeout(()=>old.remove(),380); }
+  current=el; window.scrollTo({top:0,behavior:'smooth'});
+  const f=el.querySelector('[data-focus]'); if(f) setTimeout(()=>f.focus({preventScroll:true}),360);
+  return el;
+}
+function setSteps(n){
+  $('#steps').innerHTML = ROUNDS.map((_,i)=>`<span class="${i<n?'on':''}"></span>`).join('') + `<b>${n?`Round ${Math.min(n,ROUNDS.length)} of ${ROUNDS.length}`:ROUNDS.length+' rounds'}</b>`;
+}
+function setBadge(){ $('#badge').innerHTML = game ? `${game.score}&nbsp;/&nbsp;${TOTAL}` : `${TOTAL}&nbsp;pts`; }
+function boxesHTML(attempts){
+  return [0,1,2].map(i=>{ const a=attempts[i];
+    return `<div class="box ${a?'on':''}" aria-label="Attempt ${i+1} ${a?'done, score '+a.score:'not done'}">
+      ${a?`<span class="chk">&#10003;</span><span class="s">${a.score} / ${TOTAL}</span>`:`<span class="n">Play ${i+1}</span>`}</div>`; }).join('');
+}
+const roundPts = r => r.type==='match' ? (r.pick||r.items.length) : r.pick;
+const nextLabel = (i,last) => last ? (i+1<ROUNDS.length?'Next round &rarr;':'See my score &rarr;') : null;
+
+/* ---------- GAME ---------- */
+let game = null;
+
+function startScreen(){
+  game=null; setSteps(0); setBadge();
+  const att=loadAttempts(); const done=Math.min(att.length,3);
+  show(`
+    <div class="idea"><p class="label">How it works</p><p>Six short rounds on Unit 3: deviance, the theories, the Kahan study and the conformity studies. Each answer is worth 1 point, for <b>${TOTAL} points</b> per game. Questions shuffle every time you play.</p></div>
+    <div class="cards3">
+      <div class="card"><b>1. Play</b><span>Answer each question. You'll see the right answer and why after each one.</span></div>
+      <div class="card"><b>2. Screenshot</b><span>When you finish, screenshot the final score page.</span></div>
+      <div class="card"><b>3. Three times</b><span>Fill all three boxes, then upload your screenshot to Canvas.</span></div>
+    </div>
+    <p class="label">Your plays so far &middot; ${done} of 3</p>
+    <div class="boxes">${boxesHTML(att)}</div>
+    <div class="field"><label class="label" for="nm">Your first and last name</label>
+      <input id="nm" autocomplete="name" value="${esc(loadName())}" placeholder="First Last" data-focus></div>
+    <div class="row"><button class="btn" id="go">Start game</button></div>`);
+  const nm=current.querySelector('#nm'), go=current.querySelector('#go');
+  const ok=()=>{ go.disabled = nm.value.trim().length<2; };
+  nm.addEventListener('input',ok); ok();
+  nm.addEventListener('keydown',e=>{ if(e.key==='Enter' && !go.disabled) go.click(); });
+  go.onclick=()=>{ const n=nm.value.trim(); saveName(n);
+    game={name:n, score:0, results:ROUNDS.map(r=>({title:r.title,got:0,of:0}))};
+    roundIntro(0); };
+}
+
+function roundIntro(i){
+  setSteps(i+1); setBadge();
+  const r=ROUNDS[i];
+  show(`
+    <div class="rband"><div><p class="rn">Round ${i+1} of ${ROUNDS.length}</p><h2>${r.title}</h2></div><span class="pts">${roundPts(r)}&nbsp;pts</span></div>
+    <div class="idea"><p class="label">The Idea</p><p>${r.idea}</p></div>
+    <div class="row"><button class="btn" data-focus id="b">Let's go &rarr;</button></div>`, cols(r));
+  current.querySelector('#b').onclick=()=> ({sort:sortRound, match:matchRound, mc:mcRound})[r.type](i);
+}
+
+function cols(r){ return r.bandText ? r.c.concat([r.bandText]) : r.c; }
+function point(i){ game.score++; game.results[i].got++; setBadge(); }
+
+/* Round type: sort cards into two bins */
+function binHTML(b,j,placed,short){
+  return `<button class="bin ${b.cls}" data-k="${b.key}" ${j===0?'data-focus':''} aria-label="${esc(b.name)}">
+    <span class="bh">${short?'':`<b>${b.name}</b>`}<span>${b.sub}</span></span>
+    ${placed[b.key].length?`<ul>${placed[b.key].map(p=>`<li class="${p.ok?'':'miss'}">${esc(p.t)}</li>`).join('')}</ul>`:'<span class="hint">Tap to drop the card here</span>'}
+  </button>`;
+}
+function binsHTML(r,placed){
+  if(r.layout!=='grid') return `<div class="bins">${r.bins.map((b,j)=>binHTML(b,j,placed)).join('')}</div>`;
+  const B=r.bins;
+  return `<div class="sgrid"><span></span><span class="ch">${r.cols[0]}</span><span class="ch">${r.cols[1]}</span>
+    <span class="rh"><span>${r.rows[0]}</span></span>${binHTML(B[0],0,placed,true)}${binHTML(B[1],1,placed,true)}
+    <span class="rh"><span>${r.rows[1]}</span></span>${binHTML(B[2],2,placed,true)}${binHTML(B[3],3,placed,true)}</div>`;
+}
+function sortRound(i){
+  const r=ROUNDS[i];
+  // one card from each bin first, the rest random
+  const byBin=r.bins.map(b=>shuffle(r.pool.filter(p=>p.a===b.key)));
+  let cards=byBin.map(list=>list[0]).slice(0,r.pick);
+  const rest=shuffle(r.pool.filter(p=>!cards.includes(p)));
+  cards=shuffle(cards.concat(rest.slice(0,r.pick-cards.length)));
+  game.results[i].of=cards.length;
+  const placed={}; r.bins.forEach(b=>placed[b.key]=[]);
+  let k=0;
+  const draw=()=>{
+    const it=cards[k];
+    show(`
+      <p class="count"><span class="rpill"></span>Round ${i+1} &middot; ${r.title} &middot; Card ${k+1} of ${cards.length}</p>
+      <div class="tag"><small>Where does this go?</small>${esc(it.t)}</div>
+      ${binsHTML(r,placed)}
+      <div id="fb" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="nx" hidden>${k+1<cards.length?'Next card &rarr;':nextLabel(i,true)}</button></div>`, cols(r));
+    const el=current;
+    el.querySelectorAll('.bin').forEach(bin=>bin.onclick=()=>{
+      const ok=bin.dataset.k===it.a;
+      const right=r.bins.find(b=>b.key===it.a);
+      placed[it.a].push({t:it.t, ok});
+      if(ok) point(i);
+      el.querySelectorAll('.bin').forEach(b=>b.disabled=true);
+      const tgt=el.querySelector(`.bin[data-k="${it.a}"]`);
+      const list=tgt.querySelector('ul')||(()=>{ tgt.querySelector('.hint')?.remove(); const u=document.createElement('ul'); tgt.appendChild(u); return u; })();
+      list.insertAdjacentHTML('beforeend',`<li class="${ok?'':'miss'}">${esc(it.t)}</li>`);
+      el.querySelector('#fb').innerHTML=`<div class="feedback ${ok?'ok':'no'}"><strong>${ok?'Correct!':'Not quite. It goes in '+right.name+' ('+right.sub.toLowerCase()+').'}</strong>${esc(it.why)}</div>`;
+      const nx=el.querySelector('#nx'); nx.hidden=false; nx.focus();
+      nx.onclick=()=>{ k++; if(k<cards.length) draw(); else next(i); };
+    });
+  };
+  draw();
+}
+
+/* Round type: multiple choice */
+function mcRound(i){
+  const r=ROUNDS[i]; const qs=shuffle(r.pool).slice(0,r.pick);
+  game.results[i].of=qs.length;
+  let k=0;
+  const ask=()=>{
+    const it=qs[k];
+    const opts = r.fixedOpts ? r.fixedOpts : (r.shuffleOpts ? shuffle(it.opts) : it.opts);
+    const cls = r.layout==='three'?'opts three':(r.layout==='five'?'opts five':'opts');
+    show(`
+      <p class="count"><span class="rpill"></span>Round ${i+1} &middot; ${r.title} &middot; Question ${k+1} of ${qs.length}</p>
+      <div class="prompt"><p class="label accent">${r.ask||'Your Question'}</p><p class="q">${esc(it.q)}</p></div>
+      <div class="${cls}">${opts.map((o,j)=>`<button class="opt" data-o="${esc(o)}" ${j===0?'data-focus':''}>${esc(o)}</button>`).join('')}</div>
+      <div id="fb" aria-live="polite"></div>
+      <div class="row"><button class="btn" id="nx" hidden>${k+1<qs.length?'Next question &rarr;':nextLabel(i,true)}</button></div>`, cols(r));
+    const el=current;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const right=b.dataset.o===it.a;
+      el.querySelectorAll('.opt').forEach(x=>{ x.disabled=true;
+        if(x.dataset.o===it.a) x.classList.add('right'); else if(x===b) x.classList.add('wrong'); else x.classList.add('dim'); });
+      if(right) point(i);
+      el.querySelector('#fb').innerHTML=`<div class="feedback ${right?'ok':'no'}"><strong>${right?'Correct!':'Not quite. It’s '+esc(it.a)+'.'}</strong>${esc(it.why)}</div>`;
+      const nx=el.querySelector('#nx'); nx.hidden=false; nx.focus();
+      nx.onclick=()=>{ k++; if(k<qs.length) ask(); else next(i); };
+    });
+  };
+  ask();
+}
+
+/* Round type: match concept to example */
+function matchRound(i){
+  const r=ROUNDS[i]; const items=shuffle(r.items).slice(0,r.pick||r.items.length); game.results[i].of=items.length;
+  const names=shuffle(items), exs=shuffle(items);
+  const state={sel:null, missed:new Set(), done:new Set()};
+  show(`
+    <p class="count"><span class="rpill"></span>Round ${i+1} &middot; ${r.title} &middot; Tap a concept, then its example</p>
+    <div class="chips">${names.map((it,j)=>`<button class="chip" data-n="${esc(it.name)}" ${j===0?'data-focus':''}>${esc(it.name)}</button>`).join('')}</div>
+    <div class="ideas">${exs.map(it=>`<button class="idea-card" data-n="${esc(it.name)}">${esc(it.ex)}</button>`).join('')}</div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="nx" hidden>${nextLabel(i,true)}</button></div>`, cols(r));
+  const el=current;
+  const chips=[...el.querySelectorAll('.chip')], cards=[...el.querySelectorAll('.idea-card')];
+  const fb=el.querySelector('#fb');
+  chips.forEach(c=>c.onclick=()=>{ if(state.done.has(c.dataset.n)) return;
+    chips.forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); state.sel=c.dataset.n; fb.innerHTML=''; });
+  cards.forEach(card=>card.onclick=()=>{
+    if(state.done.has(card.dataset.n)) return;
+    if(!state.sel){ fb.innerHTML=`<div class="feedback"><strong>Pick a concept first.</strong>Tap one of the dark concept tiles, then tap its example.</div>`; return; }
+    const chip=chips.find(x=>x.dataset.n===state.sel);
+    if(card.dataset.n===state.sel){
+      const it=items.find(x=>x.name===state.sel);
+      state.done.add(state.sel);
+      const first=!state.missed.has(state.sel);
+      if(first) point(i);
+      chip.classList.remove('sel'); chip.classList.add('done'); chip.disabled=true;
+      card.classList.add('done'); card.disabled=true;
+      card.insertAdjacentHTML('beforeend',`<span class="who">${esc(it.name)}</span>`);
+      fb.innerHTML=`<div class="feedback ok"><strong>${first?'Match! +1':'Match! (no point this time)'}</strong>${esc(it.why)}</div>`;
+      state.sel=null;
+      if(state.done.size===items.length){ const nx=el.querySelector('#nx'); nx.hidden=false; nx.focus(); nx.onclick=()=>next(i); }
+    } else {
+      state.missed.add(state.sel);
+      card.classList.add('bad','shake'); chip.classList.add('shake');
+      setTimeout(()=>{ card.classList.remove('bad','shake'); chip.classList.remove('shake'); },500);
+      fb.innerHTML=`<div class="feedback no"><strong>Not that one.</strong>${esc(state.sel)} can still be matched, but won't earn a point this game.</div>`;
+    }
+  });
+}
+
+function next(i){ if(i+1<ROUNDS.length) roundIntro(i+1); else finish(); }
+
+function finish(){
+  setSteps(ROUNDS.length);
+  const now=new Date();
+  const att=loadAttempts();
+  att.push({score:game.score, at:now.toISOString()});
+  const stored=saveAttempts(att);
+  const playNo=att.length, doneAll=att.length>=3;
+  show(`
+    <div class="final-top">
+      <div class="big"><div class="num">${game.score}</div><div class="of">out of ${TOTAL}</div></div>
+      <div>
+        <p class="who-line">${esc(game.name)}</p>
+        <p class="stamp">Unit 3 Review Game &middot; Play ${playNo}</p>
+        <p class="stamp">${now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'})} &middot; ${now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p>
+      </div>
+    </div>
+    <p class="label">Your three plays</p>
+    <div class="boxes">${boxesHTML(att.slice(0,3))}</div>
+    <table class="breakdown">${game.results.map((r,j)=>`<tr><td style="--c:${ROUNDS[j].c[0]}">${esc(r.title)}</td><td>${r.got} / ${r.of}</td></tr>`).join('')}</table>
+    <div class="idea" style="margin-bottom:0"><p>${doneAll
+      ? '<b>All three boxes are checked.</b> Screenshot this page and upload it to Canvas.'
+      : `<b>Screenshot this page,</b> then play again. ${3-att.length} more ${3-att.length===1?'play':'plays'} to fill every box.`}</p></div>
+    ${stored?'':'<p class="note" style="margin-top:10px">This browser isn’t saving your plays, so finish all three in one sitting without closing the tab.</p>'}
+    <div class="row"><button class="btn" id="again" data-focus>${doneAll?'Play again for practice':'Play again &rarr;'}</button></div>`);
+  current.querySelector('#again').onclick=()=>{ game=null; startScreen(); };
+}
+
+startScreen();
+</script>
+</body>
+</html>
