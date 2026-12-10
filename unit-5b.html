@@ -186,6 +186,28 @@ header .kicker{color:var(--cyan)}
 .cards3 .card:nth-child(1){border-top-color:var(--yellow)}.cards3 .card:nth-child(2){border-top-color:var(--orange)}.cards3 .card:nth-child(3){border-top-color:var(--coral)}
 @media (max-width:560px){header{flex-wrap:wrap;padding:16px 16px 14px}.steps span{width:8px}.steps{gap:3px}h1{font-size:24px}.chips.pics{grid-template-columns:repeat(3,1fr)}.opts.multi{grid-template-columns:1fr}.rband h2{font-size:25px}}
 @media (max-width:560px){.bins.n3{grid-template-columns:1fr}.bins.n3 .bin.col{min-height:96px}.bins.n3 .bin.col .bh b{font-size:16px}}
+.jump{background:var(--ink);color:var(--white);padding:0 22px 16px}
+.jump .jl{margin:0 0 8px;font-size:13px}
+.js{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.jb{background:#3d4f54;color:var(--white);border:0;border-bottom:4px solid #3d4f54;height:38px;padding:0;font-weight:700;font-size:15px}
+.jb:hover{background:#566a70}
+.jb.done{background:var(--cyan);color:var(--ink);border-bottom-color:var(--cyan)}
+.jb.on{background:var(--white);color:var(--ink);border-bottom-color:var(--coral)}
+.jb:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+.need{color:var(--wrong);font-weight:700;margin:-8px 0 12px}
+.np{font-size:12px;font-weight:700;color:var(--wrong);font-style:normal;margin-right:8px}
+@media (max-width:620px){.js{grid-template-columns:repeat(8,1fr)}.jb{height:42px}.jump{padding:0 16px 14px}}
+.jump .jl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:30px}
+.jn{font-size:12px;color:#c9d3d6}
+.jsub{background:var(--yellow);color:var(--ink);border:0;font-weight:900;font-size:14px;padding:5px 16px}
+.jb:disabled{cursor:default}
+.jb:disabled:not(.done):not(.on){opacity:.75}
+.jb:disabled:hover:not(.on):not(.done){background:#3d4f54}
+.resume{background:#fff8db;border-left:6px solid var(--yellow);padding:14px 18px;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.resume p{margin:0}
+.submitbox{border:3px solid var(--ink);padding:26px 20px;text-align:center}
+.submitbox p{margin:0 0 14px;font-size:20px;font-weight:700}
+.big-btn{font-size:20px;padding:16px 44px}
 </style>
 </head>
 <body>
@@ -193,12 +215,13 @@ header .kicker{color:var(--cyan)}
   <div class="game">
     <header>
       <div>
-        <div class="steps" id="steps" aria-hidden="true"></div>
+        
         <p class="kicker">Units 1&ndash;3 &middot; Final Exam Review</p>
         <h1>The Final Review</h1>
       </div>
       <div class="badge" id="badge" aria-live="polite">120&nbsp;pts</div>
     </header>
+    <nav class="jump" id="steps" aria-label="Sections"></nav>
     <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <main class="stage" id="stage"></main>
     <footer><strong>Read the "why" after every answer.</strong> That's where the review happens, especially on the ones you miss.</footer>
@@ -796,6 +819,71 @@ const ROUNDS = [
    }
   ],
   "unit": "Unit 3"
+ },
+ {
+  "id": "ideas3",
+  "unit": "Unit 3",
+  "type": "sort",
+  "layout": "cols",
+  "c": [
+   "var(--orange)",
+   "#fff0e9",
+   "var(--yellow)",
+   "#8a6400"
+  ],
+  "title": "3 Ideas About Deviance",
+  "idea": "<b>Idea #1:</b> Deviance varies according to cultural norms. <b>Idea #2:</b> People are deviant because they’re labeled as deviant. <b>Idea #3:</b> Defining social norms involves social power. Drop each example under the idea it shows.",
+  "bins": [
+   {
+    "key": "i1",
+    "cls": "col",
+    "name": "Idea #1",
+    "sub": "It depends on the culture",
+    "color": "var(--cyan)"
+   },
+   {
+    "key": "i2",
+    "cls": "col",
+    "name": "Idea #2",
+    "sub": "Labels shape people",
+    "color": "var(--yellow)"
+   },
+   {
+    "key": "i3",
+    "cls": "col",
+    "name": "Idea #3",
+    "sub": "Power decides",
+    "color": "var(--coral)"
+   }
+  ],
+  "pool": [
+   {
+    "t": "Eating with your hands is rude in one country and good manners in another.",
+    "a": "i1",
+    "why": "Same behavior, different cultures, different norms. That’s Idea #1."
+   },
+   {
+    "t": "Tattoos used to shock people in the U.S. Now they’re common.",
+    "a": "i1",
+    "why": "The norms changed, so what counts as deviant changed too. That’s Idea #1."
+   },
+   {
+    "t": "After one arrest, everyone calls a man a \"criminal.\" He gives up and goes back to crime.",
+    "a": "i2",
+    "why": "The label helped push him into more deviance. That’s Idea #2."
+   },
+   {
+    "t": "A girl gets called a \"troublemaker\" so often that she starts acting like one.",
+    "a": "i2",
+    "why": "She became what people said she was. That’s Idea #2."
+   },
+   {
+    "t": "A banker who steals millions pays a fine. A shoplifter who steals $50 goes to jail.",
+    "a": "i3",
+    "why": "People with more power often get treated less harshly. That’s Idea #3."
+   }
+  ],
+  "pick": 5
  },
  {
   "id": "theories",
@@ -1415,71 +1503,6 @@ const ROUNDS = [
   "pick": 7
  },
  {
-  "id": "lab",
-  "unit": "Studies",
-  "type": "sort",
-  "layout": "cols",
-  "c": [
-   "var(--mint)",
-   "#e3faf5",
-   "var(--coral)",
-   "#b8282a"
-  ],
-  "title": "Science Vocab: Other Studies",
-  "idea": "Now try Kahan, Milgram and Stanford. The <b>independent variable</b> is what the researcher changes. The <b>dependent variable</b> is what gets measured. A <b>confederate</b> is secretly in on it.",
-  "bins": [
-   {
-    "key": "iv",
-    "cls": "col",
-    "name": "Independent",
-    "sub": "What gets changed",
-    "color": "var(--cyan)"
-   },
-   {
-    "key": "dv",
-    "cls": "col",
-    "name": "Dependent",
-    "sub": "What gets measured",
-    "color": "var(--yellow)"
-   },
-   {
-    "key": "con",
-    "cls": "col",
-    "name": "Confederate",
-    "sub": "Secretly in on it",
-    "color": "var(--coral)"
-   }
-  ],
-  "pool": [
-   {
-    "t": "Kahan: calling the numbers \"skin cream\" or \"gun control\"",
-    "a": "iv",
-    "why": "Kahan changed the label on purpose, so it’s the independent variable."
-   },
-   {
-    "t": "Kahan: whether people read the numbers correctly",
-    "a": "dv",
-    "why": "That’s the result Kahan measured."
-   },
-   {
-    "t": "Milgram: how many volts the \"teacher\" was willing to give",
-    "a": "dv",
-    "why": "That’s the result Milgram measured."
-   },
-   {
-    "t": "Milgram: the \"learner\" who only pretended to be shocked",
-    "a": "con",
-    "why": "The learner was an actor working for Milgram."
-   },
-   {
-    "t": "Stanford: being assigned as a guard or a prisoner",
-    "a": "iv",
-    "why": "Zimbardo set each person’s role, so it’s the independent variable."
-   }
-  ],
-  "pick": 5
- },
- {
   "id": "boss",
   "unit": "All units",
   "type": "match",
@@ -1548,43 +1571,62 @@ function show(html,c){
   const f=el.querySelector('[data-focus]'); if(f) setTimeout(()=>f.focus({preventScroll:true}),360);
   return el;
 }
-function setSteps(n){
-  $('#steps').innerHTML = ROUNDS.map((_,i)=>`<span class="${i<n?'on':''}"></span>`).join('') + `<b>${n?`Round ${Math.min(n,ROUNDS.length)} of ${ROUNDS.length}`:ROUNDS.length+' rounds'}</b>`;
+// The section bar is locked until every section has been finished once.
+const allDone = () => !!game && game.results.every(r=>r.done);
+function setSteps(n){ // n: 1-15 in a section, 0 on the start screen, 16 on the submit and score pages
+  const N=ROUNDS.length, open=allDone();
+  const label = n>=1&&n<=N ? `Section ${n} of ${N}: <b>${ROUNDS[n-1].title}</b>` : n>N ? '<b>All '+N+' sections finished</b>' : '<b>'+N+' sections.</b> Finish them all to unlock this bar.';
+  $('#steps').innerHTML=`<div class="jl"><span>${label}</span>${open&&n<=N?'<button class="jsub" id="jsub">Submit</button>':open?'<span class="jn">Unlocked: click any section to replay it</span>':n?'<span class="jn">&#128274; Unlocks after section '+N+'</span>':''}</div><div class="js">`+
+    ROUNDS.map((r,j)=>{ const d=!!(game&&game.results[j].done), on=j+1===n;
+      return `<button class="jb${d?' done':''}${on?' on':''}" data-j="${j}" title="${r.title}" aria-label="Section ${j+1}: ${r.title}${d?', finished':''}" ${on?'aria-current="step"':''} ${open?'':'disabled'}>${j+1}</button>`; }).join('')+'</div>';
+  if(!open) return;
+  $('#steps').querySelectorAll('.jb').forEach(x=>x.onclick=()=>roundIntro(+x.dataset.j));
+  const sb=$('#jsub'); if(sb) sb.onclick=finish;
 }
+// progress is saved after every section, so closing the tab doesn't erase it
+const SAVE = STORE+'-save';
+function saveGame(){ try{ localStorage.setItem(SAVE,JSON.stringify({name:game.name,ids:ROUNDS.map(r=>r.id),res:game.results.map(r=>[r.done?r.got:0,r.done]),submitted:!!game.submitted})); }catch(e){} }
+function loadGame(){ try{ const v=JSON.parse(localStorage.getItem(SAVE)); return v&&v.res&&v.ids.join()===ROUNDS.map(r=>r.id).join()&&v.res.some(x=>x[1])?v:null; }catch(e){ return null; } }
+function newGame(n){ game={name:n, score:0, run:0, results:ROUNDS.map(r=>({title:r.title,got:0,of:roundPts(r),done:false}))}; }
+function resumeGame(v){ newGame(v.name); v.res.forEach((x,j)=>{ game.results[j].got=x[0]; game.results[j].done=x[1]; });
+  game.score=game.results.reduce((t,x)=>t+x.got,0); game.submitted=v.submitted; game.logged=v.submitted;
+  const k=game.results.findIndex(r=>!r.done); k<0?submitScreen():roundIntro(k); }
 function setBadge(){ $('#badge').innerHTML = game ? `${game.score}&nbsp;/&nbsp;${TOTAL}` : `${TOTAL}&nbsp;pts`; }
 const roundPts = r => r.type==='match' ? (r.pick||r.items.length) : r.pick;
-const nextLabel = (i,last) => last ? (i+1<ROUNDS.length?'Next round &rarr;':'See my score &rarr;') : null;
+const nextLabel = (i,last) => last ? (game.results.every((r,j)=>r.done||j===i)?'Finish &rarr;':'Next section &rarr;') : null;
 
 /* ---------- GAME ---------- */
 let game = null;
 
 function startScreen(){
-  game=null; setSteps(0); setBadge();
+  game=null; setSteps(0); setBadge(); const sv=loadGame();
   
   show(`
-    <div class="idea"><p class="label">How it works</p><p>${TOTAL} questions covering everything on the final: Units 1, 2 and 3, plus the Asch, Milgram, Stanford and Kahan studies. You'll see every question once, about 30 minutes. Each one is worth 1 point. Your score page lists what to review before the final.</p></div>
+    ${sv?`<div class="resume"><div><p class="label">Welcome back</p><p><b>${esc(sv.name)}</b>, you finished ${sv.res.filter(x=>x[1]).length} of ${ROUNDS.length} sections.</p></div><button class="btn" id="res">Continue my game &rarr;</button></div>`:''}
+    <div class="idea"><p class="label">How it works</p><p>${TOTAL} questions covering everything on the final: Units 1, 2 and 3, plus the Asch, Milgram, Stanford and Kahan studies. It takes about 30 minutes, and each one is worth 1 point. Finish all 15 sections, then click Submit to get your score page.</p></div>
     <div class="cards3">
       <div class="card"><b>1. Play</b><span>Answer all ${TOTAL}. You'll see the right answer and why after each one.</span></div>
-      <div class="card"><b>2. Screenshot</b><span>When you finish, screenshot the final score page.</span></div>
+      <div class="card"><b>2. Submit</b><span>Finish every section, click Submit, then screenshot your score page.</span></div>
       <div class="card"><b>3. Study</b><span>Upload the screenshot to Canvas, then study the rounds it tells you to review.</span></div>
     </div>
     <div class="field"><label class="label" for="nm">Your first and last name</label>
       <input id="nm" autocomplete="name" value="${esc(loadName())}" placeholder="First Last" data-focus></div>
-    <div class="row"><button class="btn" id="go">Start game</button></div>`);
+    <div class="row"><button class="btn" id="go">${sv?'Start a new game':'Start game'}</button></div>`);
+  if(sv) current.querySelector('#res').onclick=()=>resumeGame(sv);
   const nm=current.querySelector('#nm'), go=current.querySelector('#go');
   const ok=()=>{ go.disabled = nm.value.trim().length<2; };
   nm.addEventListener('input',ok); ok();
   nm.addEventListener('keydown',e=>{ if(e.key==='Enter' && !go.disabled) go.click(); });
   go.onclick=()=>{ const n=nm.value.trim(); saveName(n);
-    game={name:n, score:0, results:ROUNDS.map(r=>({title:r.title,got:0,of:0}))};
+    newGame(n); try{ localStorage.removeItem(SAVE); }catch(e){}
     roundIntro(0); };
 }
 
 function roundIntro(i){
-  setSteps(i+1); setBadge();
+  setSteps(i+1); setBadge(); game.run=0;
   const r=ROUNDS[i];
   show(`
-    <div class="rband"><div><p class="rn">Round ${i+1} of ${ROUNDS.length} &middot; ${r.unit}</p><h2>${r.title}</h2></div><span class="pts">${roundPts(r)}&nbsp;pts</span></div>
+    <div class="rband"><div><p class="rn">Section ${i+1} of ${ROUNDS.length} &middot; ${r.unit}</p><h2>${r.title}</h2></div><span class="pts">${roundPts(r)}&nbsp;pts</span></div>
     <div class="idea"><p class="label">The Idea</p><p>${r.idea}</p></div>
     <div class="row"><button class="btn" data-focus id="b">Let's go &rarr;</button></div>`, cols(r));
   current.querySelector('#b').onclick=()=> ({sort:sortRound, match:matchRound, mc:mcRound, multi:multiRound})[r.type](i);
@@ -1594,7 +1636,9 @@ function portrait(it){ const src=PORTRAITS[it.name];
   if(src) return `<img class="ph" src="${src}" alt="Portrait of ${esc(it.name)}">`;
   return `<span class="ph init" aria-hidden="true">${it.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2)}</span>`; }
 function cols(r){ return r.bandText ? r.c.concat([r.bandText]) : r.c; }
-function point(i){ game.score++; game.results[i].got++; setBadge(); }
+function point(i){ // a replayed section keeps its best score
+  game.run++; const r=game.results[i]; if(game.run>r.got) r.got=game.run;
+  game.score=game.results.reduce((t,x)=>t+x.got,0); setBadge(); }
 
 /* Round type: sort cards into two bins */
 function binHTML(b,j,placed,short){
@@ -1751,12 +1795,26 @@ function reviewHTML(){
   if(!weak.length) return `<div class="review ok"><p class="label">Before the final</p><p>No weak spots. You’re ready.</p></div>`;
   return `<div class="review"><p class="label">Review these before the final</p><ul>${weak.map(x=>`<li style="--c:${ROUNDS[x.j].c[0]}"><b>${ROUNDS[x.j].unit}:</b> ${x.r.title} <span>${x.r.got} / ${x.r.of}</span></li>`).join('')}</ul></div>`;
 }
-function next(i){ if(i+1<ROUNDS.length) roundIntro(i+1); else finish(); }
+function next(i){
+  game.results[i].done=true; saveGame();
+  const k=game.results.findIndex(r=>!r.done);
+  k<0 ? submitScreen() : roundIntro(k);
+}
+function submitScreen(){
+  setSteps(ROUNDS.length+1); setBadge();
+  show(`
+    <div class="idea"><p class="label">You finished all ${ROUNDS.length} sections</p><p>Your score right now is <b>${game.score} out of ${TOTAL}</b>. The section bar is unlocked, so you can click any number to replay a section. Your best score for each section counts.</p></div>
+    <div class="submitbox"><p>${game.submitted?'Ready to update your score page?':'Done? Submit to get your final score page.'}</p><button class="btn big-btn" id="sub" data-focus>Submit</button></div>`);
+  current.querySelector('#sub').onclick=finish;
+}
 
 function finish(){
-  setSteps(ROUNDS.length);
+  if(!allDone()) return;
+  game.submitted=true; saveGame();
+  setSteps(ROUNDS.length+1);
   const now=new Date();
   const att=loadAttempts();
+  if(game.logged) att.pop(); game.logged=true; // same game, updated score
   att.push({score:game.score, at:now.toISOString()});
   saveAttempts(att);
   const playNo=att.length;
@@ -1771,8 +1829,8 @@ function finish(){
     </div>
     <table class="breakdown">${game.results.map((r,j)=>`<tr><td style="--c:${ROUNDS[j].c[0]}"><span class="ut">${ROUNDS[j].unit}</span>${r.title}</td><td>${r.got} / ${r.of}</td></tr>`).join('')}</table>
     ${reviewHTML()}
-    <div class="idea" style="margin-bottom:0"><p><b>Screenshot this page</b> and upload it to Canvas. Then study the rounds in your review list before the final.</p></div>
-    <div class="row"><button class="btn" id="again" data-focus>Play again for practice</button></div>`);
+    <div class="idea" style="margin-bottom:0"><p><b>Screenshot this page</b> and upload it to Canvas. Want a higher score? Click a section number at the top, replay it, then submit again.</p></div>
+    <div class="row"><button class="btn" id="again" >Start a new game</button></div>`);
   current.querySelector('#again').onclick=()=>{ game=null; startScreen(); };
 }
 
